@@ -1,0 +1,15 @@
+task: classification
+seed: 123
+dataset:
+  type: registry
+  dataset_version_id: "<PASTE_DATASET_VERSION_ID_HERE>"
+train:
+  epochs: 1
+  batch_size: 8
+  lr: 0.001
+  num_workers: 0
+model:
+  name: resnet18
+tracking:
+  enabled: false
+output_dir: outputs/tiny_run

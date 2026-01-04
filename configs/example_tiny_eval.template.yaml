@@ -1,0 +1,13 @@
+task: classification
+dataset:
+  type: registry
+  dataset_version_id: "<PASTE_DATASET_VERSION_ID_HERE>"
+eval:
+  batch_size: 8
+  num_workers: 0
+model:
+  name: resnet18
+tracking:
+  enabled: false
+checkpoint_path: outputs/tiny_run/best.ckpt
+output_dir: outputs/tiny_run

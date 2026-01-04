@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: rlrs-postgres
+    environment:
+      POSTGRES_USER: rlrs
+      POSTGRES_PASSWORD: rlrs
+      POSTGRES_DB: rlrs
+    ports:
+      - "5432:5432"
+    volumes:
+      - rlrs_postgres_data:/var/lib/postgresql/data
+
+  mlflow:
+    image: python:3.10-slim
+    container_name: rlrs-mlflow
+    depends_on:
+      - postgres
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://rlrs:rlrs@postgres:5432/rlrs
+      MLFLOW_DEFAULT_ARTIFACT_ROOT: /mlflow/artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow_artifacts:/mlflow/artifacts
+    command: >
+      sh -c "pip install --no-cache-dir mlflow psycopg2-binary && \
+      mlflow server \
+        --backend-store-uri $${MLFLOW_BACKEND_STORE_URI} \
+        --default-artifact-root $${MLFLOW_DEFAULT_ARTIFACT_ROOT} \
+        --host 0.0.0.0 \
+        --port 5000"
+
+volumes:
+  rlrs_postgres_data:

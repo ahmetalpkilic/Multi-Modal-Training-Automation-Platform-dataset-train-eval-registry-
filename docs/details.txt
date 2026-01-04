@@ -1,0 +1,95 @@
+RLRS Project Overview
+
+Purpose
+- Provide a minimal yet extensible ML system scaffold for dataset registration, ingestion, training, evaluation, and experiment tracking.
+- Offer a CLI-first workflow for managing data and running experiments reproducibly.
+
+What Was Created
+
+Core package and structure
+- src/rlrs/: Python package using src layout and setuptools via pyproject.toml.
+- tests/: pytest-based unit and integration tests.
+- README.md and Makefile: quickstart and common commands.
+
+CLI
+- Typer-based CLI with command groups:
+  - rlrs dataset add/list/show
+  - rlrs train
+  - rlrs eval
+  - rlrs infer/export placeholders
+  - rlrs tracking ping
+- CLI entrypoint is installed as a console script: rlrs.
+
+Configuration and reproducibility
+- src/rlrs/config.py
+  - Pydantic models for train/eval configs with nested sections (dataset/train/model/tracking).
+- src/rlrs/repro.py
+  - set_global_seed for Python/NumPy/torch (if installed).
+
+Dataset registry (SQLAlchemy + Alembic)
+- src/rlrs/db/session.py
+  - Engine/session setup with RLRS_DB_URL env var; sqlite:///rlrs.db default.
+- src/rlrs/db/models.py
+  - Dataset, DatasetVersion, Split, Item tables.
+- src/rlrs/db/repository.py
+  - CRUD helpers for dataset entities.
+- alembic/ and alembic.ini
+  - Migration setup and initial schema migration.
+
+Dataset ingestion
+- src/rlrs/datasets/ingest.py
+  - Ingest local folder datasets with train/val/test splits.
+  - Validates images with PIL, computes per-item SHA256 checksums.
+  - Builds a manifest checksum and registers DatasetVersion/Splits/Items.
+  - Returns dataset_version_id and skipped count.
+
+Training (MVP image classification)
+- src/rlrs/ml/train_classification.py
+  - Resnet18 training pipeline.
+  - Loads registry dataset by dataset_version_id or CIFAR10 fallback.
+  - Logs metrics per epoch, saves best checkpoint, writes run_summary.json.
+  - Progress printed each epoch.
+
+Evaluation + reporting
+- src/rlrs/ml/eval_classification.py
+  - Loads checkpoint and evaluates on test (or val if missing).
+  - Computes confusion matrix, per-class precision/recall/f1.
+  - Generates PR curve plot.
+  - Writes report.html with embedded PNGs and eval_summary.json.
+
+Tracking (MLflow)
+- src/rlrs/tracking/mlflow_client.py
+  - Lazy import of mlflow; safe no-op behavior when tracking disabled.
+  - start_run/log_params/log_metrics/log_artifact helpers.
+- rlrs tracking ping
+  - Prints tracking URI and verifies a basic run.
+
+Local services
+- docker-compose.yml
+  - Postgres on 5432 with named volume.
+  - MLflow server on 5000 using Postgres backend store and local artifact volume.
+- .env.example
+  - RLRS_DB_URL and MLFLOW_TRACKING_URI example values.
+
+Developer tooling
+- Ruff for lint/format; pytest for tests.
+- GitHub Actions CI running ruff and pytest with pip caching.
+- docs/architecture.md describing components, tradeoffs, and extension points.
+
+Tests
+- Unit tests for config parsing, reproducibility, repository CRUD, ingest, tracking.
+- Training and evaluation smoke tests with tiny generated datasets.
+- End-to-end CLI integration test using subprocess (dataset add → train → eval).
+
+How It Fits Together
+- Dataset registration creates DatasetVersion entries and item records in the registry DB.
+- Training consumes a dataset_version_id to load images via ImageFolder and trains resnet18.
+- Evaluation consumes a checkpoint + dataset_version_id to produce metrics and HTML report.
+- MLflow tracking is optional; when enabled, runs and artifacts are logged.
+
+Files to Refer To
+- src/rlrs/cli/__init__.py: CLI wiring
+- src/rlrs/datasets/ingest.py: ingestion logic
+- src/rlrs/ml/train_classification.py: training pipeline
+- src/rlrs/ml/eval_classification.py: evaluation and report
+- src/rlrs/db/models.py + repository.py: data registry
