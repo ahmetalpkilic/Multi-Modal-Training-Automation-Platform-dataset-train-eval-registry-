@@ -23,11 +23,13 @@ def add_dataset_version(
     source_uri: str,
     checksum: str,
     num_items: int,
+    coco_annotations_uri: str | None = None,
 ) -> DatasetVersion:
     dataset_version = DatasetVersion(
         dataset_id=dataset_id,
         version=version,
         source_uri=source_uri,
+        coco_annotations_uri=coco_annotations_uri,
         checksum=checksum,
         num_items=num_items,
     )

@@ -41,6 +41,7 @@ class DatasetVersion(Base):
     )
     version: Mapped[str] = mapped_column(String(128), nullable=False)
     source_uri: Mapped[str] = mapped_column(String(1024), nullable=False)
+    coco_annotations_uri: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     checksum: Mapped[str] = mapped_column(String(128), nullable=False)
     num_items: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

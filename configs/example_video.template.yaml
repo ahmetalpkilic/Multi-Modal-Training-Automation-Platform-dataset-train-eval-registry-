@@ -1,0 +1,17 @@
+task: video
+seed: 123
+dataset:
+  type: registry
+  dataset_version_id: "<PASTE_DATASET_VERSION_ID_HERE>"
+  num_frames: 8
+  frame_stride: 2
+train:
+  epochs: 1
+  batch_size: 2
+  lr: 0.001
+  num_workers: 0
+model:
+  name: resnet18
+tracking:
+  enabled: false
+output_dir: outputs/video_run

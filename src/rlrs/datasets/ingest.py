@@ -56,6 +56,7 @@ def ingest_dataset(
     description: str,
     folder: str | Path,
     version: str | None = None,
+    coco_annotations_uri: str | None = None,
 ) -> tuple[DatasetVersion, int]:
     root = Path(folder).expanduser().resolve()
     if not root.exists():
@@ -92,6 +93,7 @@ def ingest_dataset(
         dataset_id=dataset.id,
         version=version_value,
         source_uri=str(root),
+        coco_annotations_uri=coco_annotations_uri,
         checksum=manifest_checksum,
         num_items=num_items,
     )

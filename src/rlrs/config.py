@@ -14,6 +14,8 @@ T = TypeVar("T", bound=BaseModel)
 class DatasetConfig(BaseModel):
     type: str = "registry"
     dataset_version_id: str | None = None
+    num_frames: int = 8
+    frame_stride: int = 1
 
 
 class TrainHyperparams(BaseModel):

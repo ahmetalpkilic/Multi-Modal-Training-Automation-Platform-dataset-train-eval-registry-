@@ -1,0 +1,15 @@
+task: detection
+seed: 123
+dataset:
+  type: registry
+  dataset_version_id: "<PASTE_DATASET_VERSION_ID_HERE>"
+train:
+  epochs: 1
+  batch_size: 2
+  lr: 0.001
+  num_workers: 0
+model:
+  name: fasterrcnn_resnet50_fpn
+tracking:
+  enabled: false
+output_dir: outputs/detection_run

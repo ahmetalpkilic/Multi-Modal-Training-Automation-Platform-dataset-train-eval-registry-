@@ -19,6 +19,8 @@ from rlrs.db.repository import (
 from rlrs.db.session import get_session
 from rlrs.ml.eval_classification import eval_classification
 from rlrs.ml.train_classification import train_classification
+from rlrs.ml.train_detection import train_detection
+from rlrs.ml.train_video import train_video
 from rlrs.tracking.mlflow_client import configure_tracking_uri, log_metrics, start_run
 
 app = typer.Typer(help="RLRS command line interface.")
@@ -42,6 +44,9 @@ def dataset_add(
     description: str = typer.Option(..., "--description", "-d", help="Dataset description."),
     path: str = typer.Option(..., "--path", "-p", help="Path to dataset folder."),
     version: str | None = typer.Option(None, "--version", "-v", help="Dataset version label."),
+    coco_annotations: str | None = typer.Option(
+        None, "--coco-annotations", help="Path to COCO JSON annotations."
+    ),
 ) -> None:
     try:
         with get_session() as session:
@@ -51,6 +56,7 @@ def dataset_add(
                 description=description,
                 folder=path,
                 version=version,
+                coco_annotations_uri=coco_annotations,
             )
     except (OSError, ValueError, SQLAlchemyError) as exc:
         typer.echo(f"Failed to ingest dataset: {exc}", err=True)
@@ -140,12 +146,16 @@ def train(
         typer.echo(f"Invalid training config: {exc}", err=True)
         raise typer.Exit(code=1) from exc
 
-    if train_config.task != "classification":
-        typer.echo(f"Unsupported task: {train_config.task}", err=True)
-        raise typer.Exit(code=1)
-
     try:
-        summary = train_classification(train_config)
+        if train_config.task == "classification":
+            summary = train_classification(train_config)
+        elif train_config.task == "detection":
+            summary = train_detection(train_config)
+        elif train_config.task == "video":
+            summary = train_video(train_config)
+        else:
+            typer.echo(f"Unsupported task: {train_config.task}", err=True)
+            raise typer.Exit(code=1)
     except Exception as exc:
         typer.echo(f"Training failed: {exc}", err=True)
         raise typer.Exit(code=1) from exc

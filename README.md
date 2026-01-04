@@ -62,6 +62,39 @@ export RLRS_DB_URL=postgresql+psycopg2://rlrs:rlrs@localhost:5432/rlrs
 export MLFLOW_TRACKING_URI=http://localhost:5000
 ```
 
+## Detection Demo (COCO JSON)
+
+Register a dataset with COCO annotations:
+
+```bash
+rlrs dataset add --name coco-demo --path /path/to/images --version v1 --coco-annotations /path/to/annotations.json
+```
+
+Create a detection config:
+
+```bash
+cp configs/example_detection.template.yaml configs/example_detection.yaml
+# edit configs/example_detection.yaml and paste dataset_version_id
+```
+
+Train:
+
+```bash
+rlrs train --config configs/example_detection.yaml
+```
+
+## Video Demo (Synthetic)
+
+Generate a tiny video dataset and train a simple frame-averaged model:
+
+```bash
+python scripts/make_tiny_video_dataset.py --out data/tiny_videos
+rlrs dataset add --name tiny-video --path data/tiny_videos --version v1
+cp configs/example_video.template.yaml configs/example_video.yaml
+# edit configs/example_video.yaml and paste dataset_version_id
+rlrs train --config configs/example_video.yaml
+```
+
 ## Development
 
 ```bash
